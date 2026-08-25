@@ -307,6 +307,7 @@ class DamiaoMotorsBus(MotorsBusBase):
 
         if disable_torque:
             try:
+                self.unload_torque()
                 self.disable_torque()
             except Exception as e:
                 logger.warning(f"Failed to disable torque during disconnect: {e}")
@@ -331,6 +332,23 @@ class DamiaoMotorsBus(MotorsBusBase):
         motor_name = self._get_motor_name(motor)
         recv_id = self._get_motor_recv_id(motor)
         data = [0xFF] * 7 + [command_byte]
+        msg = can.Message(arbitration_id=motor_id, data=data, is_extended_id=False, is_fd=self.use_can_fd)
+
+        if self.canbus is None:
+            raise RuntimeError("CAN bus is not initialized.")
+
+        self.canbus.send(msg)
+        if msg := self._recv_motor_response(expected_recv_id=recv_id):
+            self._process_response(motor_name, msg)
+        else:
+            logger.debug(f"No response from {motor_name} after command 0x{command_byte:02X}")
+
+    def _send_unload_command(self, motor: NameOrID) -> None:
+        """Helper to send simple 8-byte commands."""
+        motor_id = self._get_motor_id(motor)
+        motor_name = self._get_motor_name(motor)
+        recv_id = self._get_motor_recv_id(motor)
+        data = [0x7F,0xFF,0x7F,0XF0,0X00,0X00,0X07,0XFF]
         msg = can.Message(arbitration_id=motor_id, data=data, is_extended_id=False, is_fd=self.use_can_fd)
 
         if self.canbus is None:
@@ -369,6 +387,20 @@ class DamiaoMotorsBus(MotorsBusBase):
                     if _ == num_retry:
                         raise e
                     time.sleep(MEDIUM_TIMEOUT_SEC)
+
+    def unload_torque(self, motors: str | list[str] | None = None, num_retry: int = 0) -> None:
+        """Set the KP KD to zero and unload the torque on selected motors."""
+        target_motors = self._get_motors_list(motors)
+        for motor in target_motors:
+            for _ in range(num_retry + 1):
+                try:
+                    self._send_unload_command(motor)
+                    print("unload_torque")
+                    break
+                except Exception as e:
+                    if _ == num_retry:
+                        raise e
+                    time.sleep(5)
 
     @contextmanager
     def torque_disabled(self, motors: str | list[str] | None = None):
@@ -728,7 +760,7 @@ class DamiaoMotorsBus(MotorsBusBase):
             Dictionary mapping motor names to state dicts with keys: 'position', 'velocity', 'torque'
             Example: {'joint_1': {'position': 45.2, 'velocity': 1.3, 'torque': 0.5}, ...}
         """
-        time.sleep(0.00)
+        # time.sleep(0.00)
         target_motors = self._get_motors_list(motors)
         self._batch_refresh(target_motors)
 
@@ -779,7 +811,7 @@ class DamiaoMotorsBus(MotorsBusBase):
             msg = can.Message(arbitration_id=CAN_PARAM_ID, data=data, is_extended_id=False, is_fd=self.use_can_fd)
 
             # ====================== 修复核心：带重试的发送 ======================
-            retry_count = 5  # 最多重试5次
+            retry_count = 1  # 最多重试5次
             success = False
             for attempt in range(retry_count):
                 try:
@@ -789,7 +821,7 @@ class DamiaoMotorsBus(MotorsBusBase):
                 except can.CanOperationError as e:
                     if "No buffer space" in str(e) and attempt < retry_count - 1:
                         # 缓冲区满，等待一下再试
-                        time.sleep(0.002)
+                        #time.sleep(0.002)
                         continue
                     else:
                         raise  # 重试多次仍失败，抛出错误
@@ -797,7 +829,7 @@ class DamiaoMotorsBus(MotorsBusBase):
                 raise RuntimeError(f"Failed to send refresh to motor {motor} after {retry_count} retries")
             # ==================================================================
 
-            # time.sleesp(0.002)  # 稍微延长间隔，更稳定
+            #time.sleep(0.002)  # 稍微延长间隔，更稳定
 
         # Collect responses
         expected_recv_ids = [self._get_motor_recv_id(m) for m in motors]

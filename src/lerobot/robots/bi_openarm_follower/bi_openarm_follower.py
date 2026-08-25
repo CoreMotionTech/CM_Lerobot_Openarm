@@ -164,14 +164,15 @@ class BiOpenArmFollower(Robot):
 
         # Right first, then left — matches the teleoperator (OpenArmMini) ordering
         # and the dataset feature names recorded during data collection.
-        right_obs = self.right_arm.get_observation()
-        for key, value in right_obs.items():
-            obs_dict[key if key in right_cam_keys else f"right_{key}"] = value
 
         left_obs = self.left_arm.get_observation()
         for key, value in left_obs.items():
             obs_dict[key if key in left_cam_keys else f"left_{key}"] = value
 
+        right_obs = self.right_arm.get_observation()
+        for key, value in right_obs.items():
+            obs_dict[key if key in right_cam_keys else f"right_{key}"] = value
+            
         return obs_dict
 
     @check_if_not_connected

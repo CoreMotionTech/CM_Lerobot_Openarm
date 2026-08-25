@@ -151,9 +151,9 @@ class OpenArmFollowerConfigBase:
     # )
     # position_kd: list[float] = field(default_factory=lambda: [5.0, 5.0, 3.0, 5.0, 0.3, 0.3, 0.3, 0.3])
     position_kp: list[float] = field(
-        default_factory=lambda: [500.0, 500.0, 500.0, 500.0, 50.0, 60.0, 50.0, 50.0]
+        default_factory=lambda: [1200.0, 1200.0, 500.0, 500.0, 240.0, 240.0, 240.0, 240.0]
     )
-    position_kd: list[float] = field(default_factory=lambda: [20.0, 20.0, 12.0, 20.0, 1.5, 1.5, 5.0, 1.5])
+    position_kd: list[float] = field(default_factory=lambda: [100.0, 100.0, 12.0, 20.0, 1.5, 1.5, 5.0, 1.5])
     "-------------end--------------"
 
     # Values for joint limits. Can be overridden via CLI (for custom values) or by setting config.side to either 'left' or 'right'.
@@ -162,7 +162,7 @@ class OpenArmFollowerConfigBase:
         default_factory=lambda: {
             "joint_1": (-5.0, 5.0),
             "joint_2": (-5.0, 5.0),
-            "joint_3": (-5.0, 5.0),
+            "joint_3": (-5.0, 5.0), 
             "joint_4": (0.0, 5.0),
             "joint_5": (-5.0, 5.0),
             "joint_6": (-5.0, 5.0),

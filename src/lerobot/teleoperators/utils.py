@@ -113,11 +113,7 @@ def make_teleoperator_from_config(config: TeleoperatorConfig) -> "Teleoperator":
         from .openarm_mini_m5_tcp import OpenArmMini_m5_tcp
 	
         return OpenArmMini_m5_tcp(config)
-
-    elif config.type == "learm_leader":
-        from .learm_leader import LeArmLeader
-
-        return LeArmLeader(config)  
+        
 
     else:
         try:

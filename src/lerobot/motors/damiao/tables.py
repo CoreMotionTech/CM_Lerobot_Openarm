@@ -32,8 +32,6 @@ class MotorType(IntEnum):
     DMH3510 = 10
     DMH6215 = 11
     DMG6220 = 12
-    QDP4510_10 = 13
-    QDP4510_36 = 14
 
 
 # Control modes
@@ -99,7 +97,7 @@ class MotorVariable(IntEnum):
 # TMAX: Maximum torque (N·m)
 MOTOR_LIMIT_PARAMS = {
     MotorType.DM3507: (12.5, 30, 10),
-    MotorType.DM4310: (12.5, 30, 10),   
+    MotorType.DM4310: (12.5, 30, 10),
     MotorType.DM4310_48V: (12.5, 50, 10),
     MotorType.DM4340: (12.5, 8, 28),
     MotorType.DM4340_48V: (12.5, 10, 28),
@@ -111,8 +109,6 @@ MOTOR_LIMIT_PARAMS = {
     MotorType.DMH3510: (12.5, 280, 1),
     MotorType.DMH6215: (12.5, 45, 10),
     MotorType.DMG6220: (12.5, 45, 10),
-    MotorType.QDP4510_10: (12.5, 30, 10), 
-    MotorType.QDP4510_36: (12.5, 30, 10), 
 }
 
 # Motor model names
@@ -130,8 +126,6 @@ MODEL_NAMES = {
     MotorType.DMH3510: "dmh3510",
     MotorType.DMH6215: "dmh6215",
     MotorType.DMG6220: "dmg6220",
-    MotorType.QDP4510_10: "qdp4510_10",
-    MotorType.QDP4510_36: "qdp4510_36",
 }
 
 # Motor resolution table (encoder counts per revolution)
@@ -149,8 +143,6 @@ MODEL_RESOLUTION = {
     "dmh3510": 65536,
     "dmh6215": 65536,
     "dmg6220": 65536,
-    "qdp4510_10": 65536,
-    "qdp4510_36": 65536,
 }
 
 # CAN baudrates supported by Damiao motors
@@ -209,6 +201,7 @@ CAN_CMD_ENABLE = 0xFC
 CAN_CMD_DISABLE = 0xFD
 CAN_CMD_SET_ZERO = 0xFE
 CAN_CMD_REFRESH = 0xCC
+CAN_CMD_BRAKE = 0xBB
 CAN_CMD_QUERY_PARAM = 0x33
 CAN_CMD_WRITE_PARAM = 0x55
 CAN_CMD_SAVE_PARAM = 0xAA

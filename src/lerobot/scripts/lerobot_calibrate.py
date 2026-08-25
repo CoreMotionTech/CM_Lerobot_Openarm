@@ -44,7 +44,6 @@ from lerobot.robots import (  # noqa: F401
     make_robot_from_config,
     omx_follower,
     openarm_follower,
-    learmpro_follower,
     so_follower,
 )
 from lerobot.teleoperators import (  # noqa: F401
@@ -58,7 +57,6 @@ from lerobot.teleoperators import (  # noqa: F401
     omx_leader,
     openarm_leader,
     openarm_mini,
-    learm_leader,
     openarm_mini_unilateral,
     openarm_mini_m5,
     openarm_mini_m5_tcp,
