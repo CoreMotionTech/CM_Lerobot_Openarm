@@ -1,0 +1,12 @@
+{
+    "right_gripper": {
+        "drive_mode": 1,
+        "range_min": 2048,
+        "range_max": 2048
+    },
+    "left_gripper": {
+        "drive_mode": 1,
+        "range_min": 2048,
+        "range_max": 2048
+    }
+}
